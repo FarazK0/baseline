@@ -1,0 +1,29 @@
+id: coding/flask-pagination-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  The GET /items endpoint in app.py returns all items with no pagination. Add
+  limit and offset query parameters so callers can page through the collection.
+  Both parameters are optional integers; when absent, limit defaults to the
+  total number of items and offset defaults to 0. The response body must be a
+  JSON object with four keys: "items" (the current page), "total" (total item
+  count), "limit" (the effective limit used), and "offset" (the effective
+  offset used). Do not change any other route.
+
+difficulty:
+  tier: standard
+  ref_diff_lines: 15
+  files_touched: 1
+  num_tests: 6
+  needs_tool_use: false
+  ref_solution_complexity: 3
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_pagination.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/flask-pagination
+  base_commit: HEAD

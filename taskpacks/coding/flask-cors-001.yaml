@@ -1,0 +1,27 @@
+id: coding/flask-cors-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  Add CORS support to app.py so that every response includes the header
+  Access-Control-Allow-Origin: * regardless of the route or HTTP method.
+  OPTIONS preflight requests to any route must return HTTP 200 or 204 and also
+  include the Access-Control-Allow-Origin: * header. Do not add or remove any
+  existing routes.
+
+difficulty:
+  tier: boilerplate
+  ref_diff_lines: 8
+  files_touched: 1
+  num_tests: 5
+  needs_tool_use: false
+  ref_solution_complexity: 2
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_cors.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/flask-cors
+  base_commit: HEAD

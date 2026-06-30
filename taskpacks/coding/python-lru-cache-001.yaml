@@ -1,0 +1,28 @@
+id: coding/python-lru-cache-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  Implement the LRUCache class in cache.py. The class is initialised with an
+  integer capacity. It must support two operations: get(key) returns the value
+  for key if it exists in the cache, or -1 if it does not; put(key, value)
+  inserts or updates the key. When the cache exceeds capacity, evict the least
+  recently used key. Both get and put count as a "use" and update recency.
+  Keys and values are integers. Do not change the class interface.
+
+difficulty:
+  tier: standard
+  ref_diff_lines: 20
+  files_touched: 1
+  num_tests: 6
+  needs_tool_use: false
+  ref_solution_complexity: 4
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_lru_cache.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/lru-cache
+  base_commit: HEAD

@@ -1,0 +1,40 @@
+{
+  "worker": "ollama-qwen2.5-coder-1.5b-aider",
+  "model": "ollama/qwen2.5-coder:1.5b",
+  "agent": "Aider",
+  "transparency": "glass",
+  "hardware": "CPU only",
+  "offline_capable": true,
+  "pack_name": "coding",
+  "pack_version": "0.1.0",
+  "evaluator_version": "0.1.0",
+  "tiers": {
+    "complex": {
+      "tier": "complex",
+      "n_tasks": 2,
+      "pass_rate": 0.0,
+      "median_cost_usd": null,
+      "median_latency_s": 59.07851938949898,
+      "median_energy_j": null,
+      "peak_vram_mb": null
+    },
+    "boilerplate": {
+      "tier": "boilerplate",
+      "n_tasks": 2,
+      "pass_rate": 1.0,
+      "median_cost_usd": null,
+      "median_latency_s": 50.43709549649793,
+      "median_energy_j": null,
+      "peak_vram_mb": null
+    },
+    "standard": {
+      "tier": "standard",
+      "n_tasks": 3,
+      "pass_rate": 0.3333333333333333,
+      "median_cost_usd": null,
+      "median_latency_s": 33.80566332300077,
+      "median_energy_j": null,
+      "peak_vram_mb": null
+    }
+  }
+}
