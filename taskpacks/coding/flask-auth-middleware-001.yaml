@@ -1,0 +1,28 @@
+id: coding/flask-auth-middleware-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  Add API key authentication to app.py. All routes except GET /health must
+  require a valid X-API-Key header. Valid keys are read at request time from
+  the API_KEYS environment variable, which contains a comma-separated list of
+  keys. Requests with a missing or invalid key must return HTTP 401. The
+  /health endpoint must remain publicly accessible without a key. Do not add
+  any new routes.
+
+difficulty:
+  tier: complex
+  ref_diff_lines: 35
+  files_touched: 1
+  num_tests: 6
+  needs_tool_use: false
+  ref_solution_complexity: 5
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_auth.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/flask-auth-middleware
+  base_commit: HEAD

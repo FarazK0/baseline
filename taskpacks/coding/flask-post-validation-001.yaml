@@ -1,0 +1,27 @@
+id: coding/flask-post-validation-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  The POST /items endpoint in app.py accepts any JSON body. Add input
+  validation so that requests missing the "name" field (must be a string) or
+  the "quantity" field (must be an integer) are rejected with HTTP 400 and the
+  body {"error": "invalid input"}. Valid requests should still return HTTP 201.
+  Do not change any other route.
+
+difficulty:
+  tier: standard
+  ref_diff_lines: 20
+  files_touched: 1
+  num_tests: 4
+  needs_tool_use: false
+  ref_solution_complexity: 3
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_validation.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/flask-post-validation
+  base_commit: HEAD

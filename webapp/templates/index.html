@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenEnvelope</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+  <span class="logo">OpenEnvelope</span>
+  <span class="pack-badge">{{ pack_name }} v{{ pack_version }}</span>
+  <span class="tagline">Cheapest inference that clears your quality bar.</span>
+</header>
+
+<main>
+
+  {# ── Routing Policy ───────────────────────────────────── #}
+  <section>
+    <div class="section-title">Routing Policy</div>
+    <div class="section-sub">
+      Use the cheapest passing worker per tier. Escalate only when the task demands it.
+    </div>
+    <div class="routing-table">
+      {% for tier in tiers %}
+        {% set pick = routing.get(tier) %}
+        <div class="routing-row">
+          <span class="tier-pill tier-{{ tier }}">{{ tier }}</span>
+          {% if pick %}
+            <a href="/worker/{{ pick.worker }}" class="routing-worker">{{ pick.worker }}</a>
+            <span class="routing-pass">{{ "%.0f%%" | format(pick.pass_rate * 100) }}</span>
+            <span class="routing-spacer"></span>
+            {% if pick.cost_usd is not none %}
+              <span class="routing-cost">${{ "%.4f" | format(pick.cost_usd) }}/task</span>
+              <span class="routing-sep">·</span>
+            {% endif %}
+            {% if pick.latency_s is not none %}
+              <span class="routing-lat">{{ "%.1f" | format(pick.latency_s) }}s</span>
+            {% endif %}
+          {% else %}
+            <span class="routing-none">— no worker clears the bar —</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ── Evaluated Workers ────────────────────────────────── #}
+  <section>
+    <div class="section-header">
+      <span class="section-title">Evaluated Workers</span>
+      <span class="count">{{ profiles | length }} worker{{ "s" if profiles | length != 1 else "" }}</span>
+    </div>
+
+    {% if not profiles %}
+      <div class="empty">
+        No profiles yet.<br>
+        Run <code>python seed_profiles.py</code> to load demo data,
+        or <code>python run_eval.py</code> to evaluate a real worker.
+      </div>
+    {% else %}
+      <div class="workers-grid">
+        {% for p in profiles %}
+          <div class="worker-card">
+            <div class="card-top">
+              <a href="/worker/{{ p.worker }}" class="worker-name">{{ p.worker }}</a>
+              <span class="trans-badge trans-{{ p.transparency }}">{{ p.transparency }}</span>
+            </div>
+            <div class="card-meta">{{ p.model }} · {{ p.agent }}</div>
+            <div class="card-hw">{{ p.hardware }}</div>
+            <div class="tier-scores">
+              {% for tier in tiers %}
+                {% set ts = p.tiers.get(tier) %}
+                {% set threshold = thresholds.get(tier, 0.8) %}
+                <div class="tier-score-item">
+                  <span class="ts-label">{{ tier[:4] }}</span>
+                  {% if ts %}
+                    <span class="ts-badge {{ 'ts-pass' if ts.pass_rate >= threshold else 'ts-fail' }}">
+                      {{ "%.0f%%" | format(ts.pass_rate * 100) }}
+                    </span>
+                  {% else %}
+                    <span class="ts-badge ts-na">n/a</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+</main>
+</body>
+</html>

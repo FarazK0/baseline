@@ -1,0 +1,28 @@
+# One example task from the coding pack.
+# A task pack is a directory of files like this plus a pack manifest.
+# This task is a boilerplate-tier example: small diff, one file, clear oracle.
+
+id: coding/flask-health-route-001
+pack: coding
+version: "0.1.0"
+
+spec: >
+  Add a GET /health endpoint to app.py that returns JSON {"status": "ok"}
+  with HTTP 200. Do not change any other route.
+
+difficulty:
+  tier: boilerplate
+  ref_diff_lines: 6
+  files_touched: 1
+  num_tests: 2
+  needs_tool_use: false
+  ref_solution_complexity: 1
+
+oracle:
+  kind: command
+  command: pytest -q tests/test_health.py
+  timeout_s: 120
+
+setup:
+  repo: fixtures/flask-mini        # checked out fresh per run
+  base_commit: HEAD

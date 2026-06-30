@@ -1,0 +1,47 @@
+# Worker configuration for OpenEnvelope.
+# Copy this file, fill it in, and pass it to run_eval.py:
+#   python run_eval.py --worker my-worker.yaml
+
+# ── Identity ──────────────────────────────────────────────────────────────────
+
+# Unique name for this worker. Appears in the dashboard and profile filenames.
+# Convention: <hardware-slug>-<model-slug>-<agent-slug>
+name: my-macbook-cursor-claude
+
+# The model being used. Use the provider's model ID.
+model: claude-sonnet-4-6
+
+# The agent scaffold / dev tool wrapping the model.
+# Examples: Aider, Cursor, Copilot, Windsurf, Claude Code, custom
+agent: Cursor
+
+# Free-text hardware description. Be specific — this is what makes profiles
+# comparable. Include CPU, RAM, GPU if present.
+hardware: Apple M2 Pro, 16GB RAM, no GPU
+
+# Can this worker complete tasks without any internet connection?
+offline_capable: false
+
+# glass = self-hosted, fully instrumentable (energy + memory measurable)
+# black = proprietary API or IDE tool (energy + memory not measurable)
+transparency: black
+
+# ── Invocation ────────────────────────────────────────────────────────────────
+
+# How OpenEnvelope drives the agent:
+#   automated  — runs a shell command (requires `invoke` below)
+#   assisted   — writes task files, then polls oracle while you work in your IDE
+mode: assisted
+
+# Required when mode=automated. The command to run.
+# Environment variables available to the command:
+#   OE_SPEC     full task instruction text
+#   OE_WORKDIR  absolute path to the isolated repo checkout
+#   OE_MODEL    the model field above
+#
+# Examples:
+#   invoke: aider --model "$OE_MODEL" --message "$OE_SPEC" --yes --no-git
+#   invoke: python /path/to/my_agent.py
+#   invoke: claude --print "$OE_SPEC"
+#
+# invoke: aider --model "$OE_MODEL" --message "$OE_SPEC" --yes --no-git

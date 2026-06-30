@@ -1,0 +1,7 @@
+flask
+pyyaml
+pynvml          # optional: GPU power via NVML; gracefully absent on non-NVIDIA hardware
+
+# Runtime tools (not imported — must be on PATH separately):
+#   aider   →  pip install aider-chat   or  pipx install aider-chat
+#   ollama  →  https://ollama.com/install.sh

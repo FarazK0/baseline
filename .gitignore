@@ -1,0 +1,6 @@
+status.md
+__pycache__/
+*.pyc
+.aider*
+.pytest_cache/
+fixtures/*/.git
