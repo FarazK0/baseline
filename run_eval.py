@@ -25,6 +25,9 @@ See worker.example.yaml for the worker config format.
 from __future__ import annotations
 
 import argparse
+import sys
+import threading
+import time
 from pathlib import Path
 
 import yaml
@@ -65,12 +68,44 @@ def _make_adapter(spec, mode, invoke):
     return AiderAdapter(spec)
 
 
-def _progress(task, record):
-    status = "PASS" if record.success else "FAIL"
-    wall = f"{record.wallclock_s:.1f}s"
-    err = f"  ({record.error})" if record.error else ""
+_ticker_stop: threading.Event | None = None
+
+
+def _on_task_start(task, idx, total):
+    global _ticker_stop
+    _ticker_stop = threading.Event()
     tier = task.difficulty.tier.value
-    print(f"  {status}  {task.id}  [{tier}]  {wall}{err}")
+    label = f"[{idx}/{total}]  {task.id}  [{tier}]"
+
+    if not sys.stdout.isatty():
+        print(f"  ...  {label}", flush=True)
+        return
+
+    t0 = time.perf_counter()
+
+    def _tick():
+        chars = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+        i = 0
+        while not _ticker_stop.is_set():
+            elapsed = time.perf_counter() - t0
+            spin = chars[i % len(chars)]
+            print(f"  {spin}  {label}  {elapsed:.1f}s", end="\r", flush=True)
+            i += 1
+            time.sleep(0.1)
+
+    threading.Thread(target=_tick, daemon=True).start()
+
+
+def _on_task_done(task, record, idx, total):
+    _ticker_stop.set()
+    status = "PASS" if record.success else "FAIL"
+    tier = task.difficulty.tier.value
+    err = f"  ({record.error})" if record.error else ""
+    line = f"  {status}  [{idx}/{total}]  {task.id}  [{tier}]  {record.wallclock_s:.1f}s{err}"
+    if sys.stdout.isatty():
+        print(f"{line:<80}")
+    else:
+        print(line, flush=True)
 
 
 def main():
@@ -112,15 +147,18 @@ def main():
     print(f"Hardware : {spec.hardware}")
     print(f"Pack     : {pack.name} v{pack.version}  ({len(pack.tasks)} tasks)")
 
-    # Assisted mode prints its own per-task header; automated mode uses _progress.
-    progress_cb = None if mode == "assisted" else _progress
-    if mode != "assisted":
+    if mode == "assisted":
+        # AssistedAdapter has its own per-task header and oracle polling display.
+        start_cb, done_cb = None, None
+    else:
+        start_cb, done_cb = _on_task_start, _on_task_done
         print()
 
     profile = evaluate(
         adapter, pack,
         cleanup=not args.no_cleanup,
-        on_task_done=progress_cb,
+        on_task_start=start_cb,
+        on_task_done=done_cb,
     )
 
     print()

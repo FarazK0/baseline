@@ -21,20 +21,28 @@ class AiderAdapter(GlassBoxAdapter):
     and OPENAI_API_KEY in the environment if needed.
     """
 
+    # Maximum seconds to wait for Aider to finish a single task.
+    INVOKE_TIMEOUT_S = 300
+
     def _invoke(self, spec: str, workdir: str) -> dict:
-        proc = subprocess.run(
-            [
-                "aider",
-                "--model", self.spec.model,
-                "--message", spec,
-                "--yes",
-                "--no-auto-commits",
-                "--no-show-model-warnings",
-            ],
-            cwd=workdir,
-            capture_output=True,
-            text=True,
-        )
+        try:
+            proc = subprocess.run(
+                [
+                    "aider",
+                    "--model", self.spec.model,
+                    "--message", spec,
+                    "--yes",
+                    "--no-auto-commits",
+                    "--no-show-model-warnings",
+                    "--max-chat-history-tokens", "4000",
+                ],
+                cwd=workdir,
+                capture_output=True,
+                text=True,
+                timeout=self.INVOKE_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            return {"artifacts": {"aider_stdout": f"[timed out after {self.INVOKE_TIMEOUT_S}s]"}}
         combined = proc.stdout + proc.stderr
         tokens_in, tokens_out = _parse_tokens(combined)
         return {
