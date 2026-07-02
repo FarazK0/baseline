@@ -78,17 +78,15 @@ bash setup_fixtures.sh        # one-time: initialises git repos inside each fixt
 ### Agent scaffolds
 
 Baseline is agent-agnostic. Any tool that can receive a task spec and edit code in a directory
-can be wrapped as a worker. Two supported paths out of the box:
+can be wrapped as a worker. Two broad categories:
 
-**Local model (glass-box)** — run a model and agent scaffold entirely on your own hardware.
-Any combination of local model server and coding agent works; see the Aider example below.
+**Glass-box** — model and agent scaffold run entirely on your own hardware. Energy, memory,
+and latency are all measurable. Any local model server paired with any coding agent works.
 
-**Claude Code (black-box)** — use the Claude Code CLI against Anthropic's API:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-claude login
-```
+**Black-box** — any CLI-based AI agent that calls out to a proprietary API. Cost and latency
+are reported; energy cannot be measured. Claude Code, Copilot CLI, Gemini CLI, and similar
+tools all fall into this category. For whichever one you use, provide its invocation command
+in the `invoke` field of your worker config.
 
 ---
 
@@ -147,9 +145,11 @@ python3 run_eval.py --worker qwen-1.5b-aider.yaml
 
 ---
 
-## Example: Claude Code (black-box)
+## Example: Claude Code (black-box CLI agent)
 
-A black-box worker — proprietary API, cost is reported per task, energy is not measurable.
+Claude Code is one example of a black-box CLI agent. Any agent that accepts a task via an
+environment variable or argument and edits files in a working directory can be wired up the
+same way — substitute the `invoke` command for whichever tool you are evaluating.
 
 ```yaml
 name: claudecode-haiku-4-5
