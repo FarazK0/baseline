@@ -10,124 +10,6 @@ evidence.
 
 ---
 
-## Setup
-
-### Prerequisites
-
-```bash
-pip install -r requirements.txt
-bash setup_fixtures.sh        # one-time: initialises git repos inside each fixture directory
-```
-
-### For local models (Aider + Ollama)
-
-```bash
-# Install Ollama
-curl -fsSL https://ollama.com/install.sh | sh
-
-# Install Aider
-pip install aider-chat
-
-# Pull a model
-ollama pull qwen2.5-coder:1.5b
-```
-
-No GPU required. `qwen2.5-coder:1.5b` is ~1 GB and runs on CPU.
-
-### For Claude Code
-
-```bash
-# Install Claude Code CLI
-npm install -g @anthropic-ai/claude-code
-
-# Authenticate
-claude login
-```
-
-Requires an Anthropic API key.
-
----
-
-## Running an evaluation
-
-Create a worker config (copy `worker.example.yaml` and fill it in), then:
-
-```bash
-python3 run_eval.py --worker my-worker.yaml
-```
-
-Or for a quick run without a config file (uses Aider + Ollama defaults):
-
-```bash
-python3 run_eval.py --model ollama/qwen2.5-coder:1.5b --hardware "your hardware"
-```
-
-### Worker config fields
-
-| Field | Required | Description |
-|---|---|---|
-| `name` | yes | Unique identifier — appears in profiles and the dashboard |
-| `model` | yes | Model ID (e.g. `ollama/qwen2.5-coder:1.5b`, `claude-sonnet-4-6`) |
-| `agent` | yes | Agent scaffold (e.g. `Aider`, `Claude Code`) |
-| `transparency` | yes | `glass` (local, instrumentable) or `black` (API / proprietary) |
-| `hardware` | yes | Free-text hardware description |
-| `offline_capable` | yes | Whether the worker needs internet access |
-| `context_window_tokens` | no | Model context window size — enables peak ctx% reporting |
-| `mode` | yes | `automated` (shell command) or `assisted` (manual IDE flow) |
-| `invoke` | automated only | Shell command; receives task via `OE_SPEC`, `OE_WORKDIR`, `OE_MODEL` env vars |
-
----
-
-## Example: Aider + Ollama
-
-A glass-box worker — fully local, no API cost, energy and memory are measurable.
-
-```yaml
-name: cpu-qwen2.5-coder-1.5b-aider
-model: ollama/qwen2.5-coder:1.5b
-agent: Aider
-transparency: glass
-hardware: "Intel i7-12700, 32GB RAM, no GPU"
-offline_capable: true
-supports_tool_use: false
-context_window_tokens: 32768
-mode: automated
-```
-
-No `invoke` field needed — Aider is the default agent for glass-box automated runs.
-
-```bash
-python3 run_eval.py --worker qwen-1.5b-aider.yaml
-```
-
----
-
-## Example: Claude Code
-
-A black-box worker — proprietary API, cost is reported per task, energy is not measurable.
-
-```yaml
-name: claudecode-haiku-4-5
-model: claude-haiku-4-5
-agent: Claude Code
-transparency: black
-hardware: "Intel i7-12700, 32GB RAM, no GPU"
-offline_capable: false
-supports_tool_use: true
-context_window_tokens: 200000
-mode: automated
-invoke: claude --dangerously-skip-permissions --model claude-haiku-4-5-20251001 --print "$OE_SPEC" --output-format json
-```
-
-`--dangerously-skip-permissions` is required for unattended runs — tasks execute in
-isolated throwaway directories under `/tmp` with no access to your real files.
-
-```bash
-python3 run_eval.py --worker claudecode-haiku.yaml
-```
-
----
-
 ## How it works
 
 ### Three units
@@ -142,8 +24,8 @@ python3 run_eval.py --worker claudecode-haiku.yaml
 ### What a run measures
 
 Each task produces a `RunRecord` — wall time, token counts, cost, and (for glass-box workers)
-energy and memory. The evaluator then aggregates these into a **role × difficulty matrix**: how
-the worker performs in each domain role at each difficulty level. This is the unit of comparison,
+energy and memory. The evaluator aggregates these into a **role × difficulty matrix**: how the
+worker performs in each domain role at each difficulty level. This is the unit of comparison,
 not a single score.
 
 The terminal output after a run shows the per-difficulty gate result (PASS/FAIL against the
@@ -181,6 +63,113 @@ When `context_window_tokens` is set in the worker config, the platform computes
 **peak context window %** per role × difficulty cell:
 `max(tokens_in / context_window_tokens × 100)` across all runs in that cell.
 This shows which task classes push a model hardest against its context limit.
+
+---
+
+## Setup
+
+### Prerequisites
+
+```bash
+pip install -r requirements.txt
+bash setup_fixtures.sh        # one-time: initialises git repos inside each fixture directory
+```
+
+### Agent scaffolds
+
+Baseline is agent-agnostic. Any tool that can receive a task spec and edit code in a directory
+can be wrapped as a worker. Two supported paths out of the box:
+
+**Local model (glass-box)** — run a model and agent scaffold entirely on your own hardware.
+Any combination of local model server and coding agent works; see the Aider example below.
+
+**Claude Code (black-box)** — use the Claude Code CLI against Anthropic's API:
+
+```bash
+npm install -g @anthropic-ai/claude-code
+claude login
+```
+
+---
+
+## Running an evaluation
+
+Create a worker config (copy `worker.example.yaml` and fill it in), then:
+
+```bash
+python3 run_eval.py --worker my-worker.yaml
+```
+
+### Worker config fields
+
+| Field | Required | Description |
+|---|---|---|
+| `name` | yes | Unique identifier — appears in profiles and the dashboard |
+| `model` | yes | Model ID (e.g. `ollama/qwen2.5-coder:1.5b`, `claude-sonnet-4-6`) |
+| `agent` | yes | Agent scaffold name (e.g. `Aider`, `Claude Code`) |
+| `transparency` | yes | `glass` (local, instrumentable) or `black` (API / proprietary) |
+| `hardware` | yes | Free-text hardware description |
+| `offline_capable` | yes | Whether the worker needs internet access |
+| `context_window_tokens` | no | Model context window size — enables peak ctx% reporting |
+| `mode` | yes | `automated` (shell command) or `assisted` (manual IDE flow) |
+| `invoke` | automated only | Shell command; receives task via `OE_SPEC`, `OE_WORKDIR`, `OE_MODEL` env vars |
+
+---
+
+## Example: Aider + Ollama (local, glass-box)
+
+Aider is one example of a local agent scaffold. Paired with Ollama it gives a fully offline,
+glass-box worker — no API cost, energy and memory are measurable.
+
+```bash
+pip install aider-chat
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen2.5-coder:1.5b
+```
+
+```yaml
+name: cpu-qwen2.5-coder-1.5b-aider
+model: ollama/qwen2.5-coder:1.5b
+agent: Aider
+transparency: glass
+hardware: "Intel i7-12700, 32GB RAM, no GPU"
+offline_capable: true
+supports_tool_use: false
+context_window_tokens: 32768
+mode: automated
+```
+
+No `invoke` field needed — AiderAdapter is the built-in handler for Aider workers.
+
+```bash
+python3 run_eval.py --worker qwen-1.5b-aider.yaml
+```
+
+---
+
+## Example: Claude Code (black-box)
+
+A black-box worker — proprietary API, cost is reported per task, energy is not measurable.
+
+```yaml
+name: claudecode-haiku-4-5
+model: claude-haiku-4-5
+agent: Claude Code
+transparency: black
+hardware: "Intel i7-12700, 32GB RAM, no GPU"
+offline_capable: false
+supports_tool_use: true
+context_window_tokens: 200000
+mode: automated
+invoke: claude --dangerously-skip-permissions --model claude-haiku-4-5-20251001 --print "$OE_SPEC" --output-format json
+```
+
+`--dangerously-skip-permissions` is required for unattended runs — tasks execute in
+isolated throwaway directories under `/tmp` with no access to your real files.
+
+```bash
+python3 run_eval.py --worker claudecode-haiku.yaml
+```
 
 ---
 
