@@ -7,7 +7,7 @@ boilerplate and standard, a proprietary black-box that wins complex.
   python seed_profiles.py
 """
 
-from evaluator.metrics import TierScore, WorkerProfile
+from evaluator.metrics import RoleScore, TierScore, WorkerProfile
 from evaluator.profile_store import save_profile
 from taskpacks.schema import Tier
 
@@ -24,9 +24,20 @@ def main():
         pack_version="0.1.0",
         evaluator_version="0.1.0",
         tiers={
-            "boilerplate": TierScore(Tier.BOILERPLATE, 1, 1.00, None,  6.2, 0.0,  None),
-            "standard":    TierScore(Tier.STANDARD,    1, 1.00, None, 14.8, 0.0,  None),
-            "complex":     TierScore(Tier.COMPLEX,     1, 0.00, None, 28.3, 0.0,  None),
+            "boilerplate": TierScore(Tier.BOILERPLATE, 2, 1.00, None,  6.2, 0.0, None),
+            "standard":    TierScore(Tier.STANDARD,    3, 1.00, None, 14.8, 0.0, None),
+            "complex":     TierScore(Tier.COMPLEX,     2, 0.00, None, 28.3, 0.0, None),
+        },
+        scores={
+            "backend": {
+                "boilerplate": RoleScore("backend", Tier.BOILERPLATE, 2, 1.00, None,  6.2, 0.0, None, 12.4),
+                "standard":    RoleScore("backend", Tier.STANDARD,    3, 1.00, None, 14.8, 0.0, None, 31.7),
+                "complex":     RoleScore("backend", Tier.COMPLEX,     2, 0.00, None, 28.3, 0.0, None, 78.5),
+            },
+            "middleware": {
+                "boilerplate": RoleScore("middleware", Tier.BOILERPLATE, 1, 1.00, None,  5.8, 0.0, None, 10.1),
+                "complex":     RoleScore("middleware", Tier.COMPLEX,     1, 0.00, None, 30.1, 0.0, None, 82.3),
+            },
         },
     )
 
@@ -41,9 +52,20 @@ def main():
         pack_version="0.1.0",
         evaluator_version="0.1.0",
         tiers={
-            "boilerplate": TierScore(Tier.BOILERPLATE, 1, 0.99, 0.03, 2.5),
-            "standard":    TierScore(Tier.STANDARD,    1, 0.94, 0.05, 5.0),
-            "complex":     TierScore(Tier.COMPLEX,     1, 0.71, 0.09, 11.0),
+            "boilerplate": TierScore(Tier.BOILERPLATE, 2, 0.99, 0.03, 2.5),
+            "standard":    TierScore(Tier.STANDARD,    3, 0.94, 0.05, 5.0),
+            "complex":     TierScore(Tier.COMPLEX,     2, 0.71, 0.09, 11.0),
+        },
+        scores={
+            "backend": {
+                "boilerplate": RoleScore("backend", Tier.BOILERPLATE, 2, 0.99, 0.03, 2.5),
+                "standard":    RoleScore("backend", Tier.STANDARD,    3, 0.94, 0.05, 5.0),
+                "complex":     RoleScore("backend", Tier.COMPLEX,     2, 0.71, 0.09, 11.0),
+            },
+            "middleware": {
+                "boilerplate": RoleScore("middleware", Tier.BOILERPLATE, 1, 1.00, 0.03, 2.2),
+                "complex":     RoleScore("middleware", Tier.COMPLEX,     1, 0.80, 0.08, 9.5),
+            },
         },
     )
 

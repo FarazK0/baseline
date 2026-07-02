@@ -55,6 +55,7 @@ def _load_worker(path: str) -> tuple[WorkerSpec, str, str]:
         hardware=data.get("hardware", "unknown"),
         offline_capable=data.get("offline_capable", False),
         supports_tool_use=data.get("supports_tool_use", True),
+        context_window_tokens=data.get("context_window_tokens"),
         notes=data.get("notes", ""),
     )
     return spec, data.get("mode", "automated"), data.get("invoke", "")

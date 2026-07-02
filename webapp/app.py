@@ -10,12 +10,13 @@ from flask import Flask, abort, render_template
 
 from evaluator.profile_store import load_all_profiles
 from evaluator.scoring import DEFAULT_THRESHOLDS, routing_policy
-from taskpacks.schema import Tier
+from taskpacks.schema import Role, Tier
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
 THRESHOLDS = {t.value: v for t, v in DEFAULT_THRESHOLDS.items()}
 TIERS = [t.value for t in Tier]
+ROLES = [r.value for r in Role]
 
 
 def _latest_per_worker(profiles):
@@ -36,6 +37,7 @@ def index():
         profiles=profiles,
         routing=routing,
         tiers=TIERS,
+        roles=ROLES,
         thresholds=THRESHOLDS,
         pack_name=pack_info[0],
         pack_version=pack_info[1],
@@ -52,6 +54,7 @@ def worker(worker_name):
         "worker.html",
         profile=profile,
         tiers=TIERS,
+        roles=ROLES,
         thresholds=THRESHOLDS,
     )
 

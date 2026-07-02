@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from taskpacks.schema import Difficulty, Oracle, Task, TaskPack, Tier
+from taskpacks.schema import Difficulty, Oracle, Role, Task, TaskPack, Tier
 
 
 def load_pack(pack_dir: str | Path) -> TaskPack:
@@ -62,6 +62,7 @@ def _parse_task(path: Path) -> Task:
                 needs_tool_use=d["needs_tool_use"],
                 ref_solution_complexity=d.get("ref_solution_complexity"),
             ),
+            roles=[Role(r) for r in data.get("roles", [])],
             setup=data.get("setup", {}),
         )
     except KeyError as e:

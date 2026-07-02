@@ -134,6 +134,24 @@ section { margin-bottom: 48px; }
 .tier-standard    { background: var(--blue-bg);  color: var(--blue);   border: 1px solid #1f6feb; }
 .tier-complex     { background: var(--red-bg);   color: var(--red);    border: 1px solid #8b1a1a; }
 
+/* ── Role pills ────────────────────────────────── */
+.role-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+}
+.role-backend       { background: var(--blue-bg);   color: var(--blue);   border: 1px solid #1f6feb; }
+.role-middleware    { background: var(--orange-bg);  color: var(--orange); border: 1px solid #9e6a03; }
+.role-frontend      { background: #2d1f3a;           color: #c084fc;       border: 1px solid #7c3aed; }
+.role-devops        { background: #1a2d2a;           color: #34d399;       border: 1px solid #065f46; }
+.role-system_design { background: #1f2428;           color: #94a3b8;       border: 1px solid #475569; }
+.role-planning      { background: #2d1a2a;           color: #f472b6;       border: 1px solid #9d174d; }
+
 .routing-worker { font-weight: 500; }
 .routing-pass   { color: var(--green); font-weight: 600; margin-left: 2px; }
 .routing-sep    { color: var(--border); }
@@ -196,19 +214,23 @@ section { margin-bottom: 48px; }
   margin-bottom: 14px;
 }
 
-.tier-scores {
+.tier-scores,
+.role-scores {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
-.tier-score-item {
+.tier-score-item,
+.role-score-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
 
-.ts-label {
+.ts-label,
+.rs-label {
   font-size: 9px;
   color: var(--muted);
   text-transform: uppercase;

@@ -10,6 +10,9 @@ spec: >
   recently used key. Both get and put count as a "use" and update recency.
   Keys and values are integers. Do not change the class interface.
 
+roles:
+  - backend
+
 difficulty:
   tier: standard
   ref_diff_lines: 20

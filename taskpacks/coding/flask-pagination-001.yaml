@@ -11,6 +11,9 @@ spec: >
   count), "limit" (the effective limit used), and "offset" (the effective
   offset used). Do not change any other route.
 
+roles:
+  - backend
+
 difficulty:
   tier: standard
   ref_diff_lines: 15

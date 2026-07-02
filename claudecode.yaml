@@ -1,0 +1,10 @@
+name: claudecode-sonnet-4-6
+model: claude-sonnet-4-6
+agent: Claude Code
+transparency: black
+hardware: "Intel i7-12700, 32GB RAM, no GPU"
+offline_capable: false
+supports_tool_use: true
+context_window_tokens: 200000
+mode: automated
+invoke: claude --dangerously-skip-permissions --print "$OE_SPEC" --output-format json

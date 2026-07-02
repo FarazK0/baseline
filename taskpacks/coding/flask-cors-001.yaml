@@ -9,6 +9,10 @@ spec: >
   include the Access-Control-Allow-Origin: * header. Do not add or remove any
   existing routes.
 
+roles:
+  - backend
+  - middleware
+
 difficulty:
   tier: boilerplate
   ref_diff_lines: 8

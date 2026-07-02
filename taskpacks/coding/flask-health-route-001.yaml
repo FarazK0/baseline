@@ -10,6 +10,9 @@ spec: >
   Add a GET /health endpoint to app.py that returns JSON {"status": "ok"}
   with HTTP 200. Do not change any other route.
 
+roles:
+  - backend
+
 difficulty:
   tier: boilerplate
   ref_diff_lines: 6

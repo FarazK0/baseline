@@ -107,8 +107,37 @@ class ShellAdapter(GlassBoxAdapter):
             "OE_WORKDIR": workdir,
             "OE_MODEL": self.spec.model,
         }
-        subprocess.run(self._command, shell=True, cwd=workdir, env=env, check=False)
+        proc = subprocess.run(
+            self._command, shell=True, cwd=workdir, env=env,
+            check=False, capture_output=True, text=True,
+            timeout=300,
+        )
+        return _parse_shell_output(proc.stdout)
+
+
+def _parse_shell_output(stdout: str) -> dict:
+    """Try to extract token/cost telemetry from agent stdout.
+
+    Handles Claude Code's --output-format json structure where the top-level
+    object has a 'usage' key. All input token types (fresh + cached) are summed
+    because they all occupy context window space.
+    """
+    import json as _json
+    try:
+        data = _json.loads(stdout.strip())
+    except Exception:
         return {}
+    usage = data.get("usage", {})
+    if not usage:
+        return {}
+    tokens_in = (
+        (usage.get("input_tokens") or 0)
+        + (usage.get("cache_read_input_tokens") or 0)
+        + (usage.get("cache_creation_input_tokens") or 0)
+    ) or None
+    tokens_out = usage.get("output_tokens") or None
+    cost = data.get("total_cost_usd") or None
+    return {"tokens_in": tokens_in, "tokens_out": tokens_out, "cost_usd": cost}
 
 
 # ── Shared utilities ─────────────────────────────────────────────────────────

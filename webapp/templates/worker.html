@@ -40,69 +40,86 @@
     <span>evaluator v{{ profile.evaluator_version }}</span>
   </div>
 
-  {# ── Tier breakdown ───────────────────────────────────── #}
-  <section>
-    <div class="section-title">Tier Breakdown</div>
-    <div class="section-sub">Quality gates first; cost and latency rank only workers that pass.</div>
+  {# ── Role × Difficulty breakdown ───────────────────────── #}
+  {% for role in roles %}
+    {% set role_data = profile.scores.get(role) %}
+    {% if role_data %}
+      <section>
+        <div class="section-title">
+          <span class="role-pill role-{{ role }}">{{ role | replace('_', ' ') }}</span>
+        </div>
+        <div class="section-sub">Quality gates first; cost and latency rank only workers that pass.</div>
 
-    <table class="metrics-table">
-      <thead>
-        <tr>
-          <th>Tier</th>
-          <th>Tasks</th>
-          <th>Pass rate</th>
-          <th>Gate</th>
-          <th>Latency (median)</th>
-          <th>Cost / task</th>
-          {% if profile.transparency == "glass" %}
-            <th>Energy (median)</th>
-            <th>Peak VRAM</th>
-          {% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for tier in tiers %}
-          {% set ts = profile.tiers.get(tier) %}
-          {% set threshold = thresholds.get(tier, 0.8) %}
-          <tr>
-            <td><span class="tier-pill tier-{{ tier }}">{{ tier }}</span></td>
-            {% if ts %}
-              <td>{{ ts.n_tasks }}</td>
-              <td class="{{ 'val-pass' if ts.pass_rate >= threshold else 'val-fail' }}">
-                {{ "%.0f%%" | format(ts.pass_rate * 100) }}
-                <span class="val-muted" style="font-weight:400;font-size:11px;">
-                  (bar: {{ "%.0f%%" | format(threshold * 100) }})
-                </span>
-              </td>
-              <td>
-                <span class="gate-badge {{ 'gate-pass' if ts.pass_rate >= threshold else 'gate-fail' }}">
-                  {{ "PASS" if ts.pass_rate >= threshold else "FAIL" }}
-                </span>
-              </td>
-              <td class="{{ 'val-muted' if ts.median_latency_s is none else '' }}">
-                {{ "%.1fs" | format(ts.median_latency_s) if ts.median_latency_s is not none else "—" }}
-              </td>
-              <td class="{{ 'val-muted' if ts.median_cost_usd is none else '' }}">
-                {{ "$%.4f" | format(ts.median_cost_usd) if ts.median_cost_usd is not none else "—" }}
-              </td>
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Difficulty</th>
+              <th>Tasks</th>
+              <th>Pass rate</th>
+              <th>Gate</th>
+              <th>Latency (median)</th>
+              <th>Cost / task</th>
+              <th>Peak ctx%</th>
               {% if profile.transparency == "glass" %}
-                <td class="{{ 'val-muted' if ts.median_energy_j is none else '' }}">
-                  {{ "%.1f J" | format(ts.median_energy_j) if ts.median_energy_j is not none else "—" }}
-                </td>
-                <td class="{{ 'val-muted' if ts.peak_vram_mb is none else '' }}">
-                  {{ "%.0f MB" | format(ts.peak_vram_mb) if ts.peak_vram_mb is not none else "—" }}
-                </td>
+                <th>Energy (median)</th>
+                <th>Peak VRAM</th>
               {% endif %}
-            {% else %}
-              <td colspan="{{ 7 if profile.transparency == 'glass' else 5 }}" class="val-muted">
-                not evaluated
-              </td>
-            {% endif %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </section>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tier in tiers %}
+              {% set rs = role_data.get(tier) %}
+              {% set threshold = thresholds.get(tier, 0.8) %}
+              <tr>
+                <td><span class="tier-pill tier-{{ tier }}">{{ tier }}</span></td>
+                {% if rs %}
+                  <td>{{ rs.n_tasks }}</td>
+                  <td class="{{ 'val-pass' if rs.pass_rate >= threshold else 'val-fail' }}">
+                    {{ "%.0f%%" | format(rs.pass_rate * 100) }}
+                    <span class="val-muted" style="font-weight:400;font-size:11px;">
+                      (bar: {{ "%.0f%%" | format(threshold * 100) }})
+                    </span>
+                  </td>
+                  <td>
+                    <span class="gate-badge {{ 'gate-pass' if rs.pass_rate >= threshold else 'gate-fail' }}">
+                      {{ "PASS" if rs.pass_rate >= threshold else "FAIL" }}
+                    </span>
+                  </td>
+                  <td class="{{ 'val-muted' if rs.median_latency_s is none else '' }}">
+                    {{ "%.1fs" | format(rs.median_latency_s) if rs.median_latency_s is not none else "—" }}
+                  </td>
+                  <td class="{{ 'val-muted' if rs.median_cost_usd is none else '' }}">
+                    {{ "$%.4f" | format(rs.median_cost_usd) if rs.median_cost_usd is not none else "—" }}
+                  </td>
+                  <td class="{{ 'val-warn' if rs.peak_ctx_pct is not none and rs.peak_ctx_pct >= 80 else ('val-muted' if rs.peak_ctx_pct is none else '') }}">
+                    {{ "%.1f%%" | format(rs.peak_ctx_pct) if rs.peak_ctx_pct is not none else "—" }}
+                  </td>
+                  {% if profile.transparency == "glass" %}
+                    <td class="{{ 'val-muted' if rs.median_energy_j is none else '' }}">
+                      {{ "%.1f J" | format(rs.median_energy_j) if rs.median_energy_j is not none else "—" }}
+                    </td>
+                    <td class="{{ 'val-muted' if rs.peak_vram_mb is none else '' }}">
+                      {{ "%.0f MB" | format(rs.peak_vram_mb) if rs.peak_vram_mb is not none else "—" }}
+                    </td>
+                  {% endif %}
+                {% else %}
+                  <td colspan="{{ 8 if profile.transparency == 'glass' else 6 }}" class="val-muted">
+                    not evaluated
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  {% if not profile.scores %}
+    <section>
+      <div class="empty">No role breakdown available — re-run the evaluation to populate this view.</div>
+    </section>
+  {% endif %}
 
 </main>
 </body>

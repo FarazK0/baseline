@@ -69,22 +69,39 @@
             </div>
             <div class="card-meta">{{ p.model }} · {{ p.agent }}</div>
             <div class="card-hw">{{ p.hardware }}</div>
-            <div class="tier-scores">
-              {% for tier in tiers %}
-                {% set ts = p.tiers.get(tier) %}
-                {% set threshold = thresholds.get(tier, 0.8) %}
-                <div class="tier-score-item">
-                  <span class="ts-label">{{ tier[:4] }}</span>
-                  {% if ts %}
-                    <span class="ts-badge {{ 'ts-pass' if ts.pass_rate >= threshold else 'ts-fail' }}">
-                      {{ "%.0f%%" | format(ts.pass_rate * 100) }}
-                    </span>
-                  {% else %}
-                    <span class="ts-badge ts-na">n/a</span>
+            {% set role_summary = p.role_summary() %}
+            {% if role_summary %}
+              <div class="role-scores">
+                {% for role in roles %}
+                  {% if role in role_summary %}
+                    <div class="role-score-item">
+                      <span class="rs-label">{{ role | replace('_', ' ') }}</span>
+                      {% set rate = role_summary[role] %}
+                      <span class="ts-badge {{ 'ts-pass' if rate >= 0.7 else 'ts-fail' }}">
+                        {{ "%.0f%%" | format(rate * 100) }}
+                      </span>
+                    </div>
                   {% endif %}
-                </div>
-              {% endfor %}
-            </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="tier-scores">
+                {% for tier in tiers %}
+                  {% set ts = p.tiers.get(tier) %}
+                  {% set threshold = thresholds.get(tier, 0.8) %}
+                  <div class="tier-score-item">
+                    <span class="ts-label">{{ tier[:4] }}</span>
+                    {% if ts %}
+                      <span class="ts-badge {{ 'ts-pass' if ts.pass_rate >= threshold else 'ts-fail' }}">
+                        {{ "%.0f%%" | format(ts.pass_rate * 100) }}
+                      </span>
+                    {% else %}
+                      <span class="ts-badge ts-na">n/a</span>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
           </div>
         {% endfor %}
       </div>

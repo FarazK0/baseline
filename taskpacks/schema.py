@@ -18,6 +18,15 @@ class Tier(str, Enum):
     COMPLEX = "complex"
 
 
+class Role(str, Enum):
+    FRONTEND      = "frontend"
+    BACKEND       = "backend"
+    MIDDLEWARE    = "middleware"
+    DEVOPS        = "devops"
+    SYSTEM_DESIGN = "system_design"
+    PLANNING      = "planning"
+
+
 @dataclass
 class Difficulty:
     """v1 difficulty: structural proxies computed from the task itself, plus a
@@ -48,7 +57,8 @@ class Task:
     spec: str                      # the instruction given to the worker
     oracle: Oracle
     difficulty: Difficulty
-    setup: dict = field(default_factory=dict)  # repo URL, base commit, fixtures
+    roles: list = field(default_factory=list)   # list[Role] — domain categories; a task may span several
+    setup: dict = field(default_factory=dict)   # repo URL, base commit, fixtures
 
 
 @dataclass

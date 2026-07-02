@@ -9,6 +9,9 @@ spec: >
   body {"error": "invalid input"}. Valid requests should still return HTTP 201.
   Do not change any other route.
 
+roles:
+  - backend
+
 difficulty:
   tier: standard
   ref_diff_lines: 20

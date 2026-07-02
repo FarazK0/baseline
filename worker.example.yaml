@@ -26,6 +26,10 @@ offline_capable: false
 # black = proprietary API or IDE tool (energy + memory not measurable)
 transparency: black
 
+# Context window size in tokens for the model above. Used to compute peak
+# context window utilisation (%) per task. Leave unset if unknown.
+# context_window_tokens: 32768
+
 # ── Invocation ────────────────────────────────────────────────────────────────
 
 # How OpenEnvelope drives the agent:

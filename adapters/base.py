@@ -33,6 +33,7 @@ class WorkerSpec:
     hardware: str                  # e.g. "RTX 4070 12GB, Ryzen 7 5800X, 32GB"
     offline_capable: bool
     supports_tool_use: bool
+    context_window_tokens: Optional[int] = None  # used to compute peak ctx% per run
     notes: str = ""
 
 

@@ -14,7 +14,7 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
-from evaluator.metrics import TierScore, WorkerProfile
+from evaluator.metrics import RoleScore, TierScore, WorkerProfile
 from taskpacks.schema import Tier
 
 PROFILES_DIR = Path("profiles")
@@ -65,7 +65,25 @@ def _deserialize(data: dict) -> WorkerProfile:
             median_latency_s=ts.get("median_latency_s"),
             median_energy_j=ts.get("median_energy_j"),
             peak_vram_mb=ts.get("peak_vram_mb"),
+            peak_ctx_pct=ts.get("peak_ctx_pct"),
         )
+
+    scores: dict[str, dict[str, RoleScore]] = {}
+    for role_name, role_tiers in data.get("scores", {}).items():
+        scores[role_name] = {}
+        for tier_name, rs in role_tiers.items():
+            scores[role_name][tier_name] = RoleScore(
+                role=rs.get("role", role_name),
+                tier=Tier(rs["tier"]),
+                n_tasks=rs["n_tasks"],
+                pass_rate=rs["pass_rate"],
+                median_cost_usd=rs.get("median_cost_usd"),
+                median_latency_s=rs.get("median_latency_s"),
+                median_energy_j=rs.get("median_energy_j"),
+                peak_vram_mb=rs.get("peak_vram_mb"),
+                peak_ctx_pct=rs.get("peak_ctx_pct"),
+            )
+
     return WorkerProfile(
         worker=data["worker"],
         model=data["model"],
@@ -77,4 +95,5 @@ def _deserialize(data: dict) -> WorkerProfile:
         pack_version=data["pack_version"],
         evaluator_version=data["evaluator_version"],
         tiers=tiers,
+        scores=scores,
     )

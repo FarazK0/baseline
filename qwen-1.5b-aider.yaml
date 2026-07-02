@@ -1,0 +1,9 @@
+name: cpu-qwen2.5-coder-1.5b-aider
+model: ollama/qwen2.5-coder:1.5b
+agent: Aider
+transparency: glass
+hardware: "Intel i7-12700, 32GB RAM, no GPU"
+offline_capable: true
+supports_tool_use: false
+context_window_tokens: 32768
+mode: automated
