@@ -1,4 +1,4 @@
-# OpenEnvelope (working name)
+# Baseline (working name)
 
 Run your own comparison of AI inference setups. Plug in any combination of
 hardware, model, and agent scaffold. Measure them on the same standardised

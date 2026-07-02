@@ -1,4 +1,4 @@
-# OpenEnvelope
+# Baseline
 
 Working name. Rename freely. The name points at the core idea: characterize the operating envelope of any inference setup, so people can pick the cheapest one that does the job.
 

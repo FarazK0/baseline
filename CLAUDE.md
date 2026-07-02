@@ -17,7 +17,7 @@ No test suite or linter is wired yet.
 
 ## Architecture
 
-OpenEnvelope is a self-run comparison platform for AI inference. It measures workers (hardware × model × agent triples) over task packs, then outputs the cheapest routing policy that clears a stated quality bar.
+Baseline is a self-run comparison platform for AI inference. It measures workers (hardware × model × agent triples) over task packs, then outputs the cheapest routing policy that clears a stated quality bar.
 
 ### Three units (not a "harness")
 

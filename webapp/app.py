@@ -1,4 +1,4 @@
-"""OpenEnvelope dashboard.
+"""Baseline dashboard.
 
 Run from the project root:
   python -m webapp.app

@@ -68,7 +68,7 @@ class AssistedAdapter(WorkerAdapter):
 def _write_task_files(spec: str, workdir: str) -> None:
     """Write the task spec into every location an IDE tool might read."""
     root = Path(workdir)
-    block = f"# OpenEnvelope Task\n\n{spec}\n"
+    block = f"# Baseline Task\n\n{spec}\n"
 
     # Universal fallback — any tool or human can read this.
     (root / "TASK.md").write_text(block)
@@ -80,7 +80,7 @@ def _write_task_files(spec: str, workdir: str) -> None:
     rules_dir = root / ".cursor" / "rules"
     rules_dir.mkdir(parents=True, exist_ok=True)
     (rules_dir / "oe-task.mdc").write_text(
-        f"---\ndescription: OpenEnvelope evaluation task\nglobs: \"**/*\"\n---\n\n{spec}\n"
+        f"---\ndescription: Baseline evaluation task\nglobs: \"**/*\"\n---\n\n{spec}\n"
     )
 
     # GitHub Copilot.

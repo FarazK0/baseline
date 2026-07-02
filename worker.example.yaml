@@ -1,4 +1,4 @@
-# Worker configuration for OpenEnvelope.
+# Worker configuration for Baseline.
 # Copy this file, fill it in, and pass it to run_eval.py:
 #   python run_eval.py --worker my-worker.yaml
 
@@ -32,7 +32,7 @@ transparency: black
 
 # ── Invocation ────────────────────────────────────────────────────────────────
 
-# How OpenEnvelope drives the agent:
+# How Baseline drives the agent:
 #   automated  — runs a shell command (requires `invoke` below)
 #   assisted   — writes task files, then polls oracle while you work in your IDE
 mode: assisted
